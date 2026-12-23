@@ -1,0 +1,1 @@
+if(document.querySelector("#tabs .tab"))document.getElementById("bootNotice")?.remove()

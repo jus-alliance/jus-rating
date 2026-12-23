@@ -1,0 +1,1 @@
+document.querySelector("#jus-fonts").media="all";setTimeout(()=>{let n=document.getElementById("bootNotice");if(n)n.innerHTML='<a href="./" style="color:white">Загрузить рейтинг заново</a>'},12000)
