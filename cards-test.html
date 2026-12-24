@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JUS · Проверка карточек</title>
+<style>body{background:#121318;color:#eee;font:17px/1.5 system-ui;max-width:540px;margin:6vh auto;padding:18px}h1{font-size:26px}section{padding:16px;background:#23252c;border-radius:12px;margin:14px 0;overflow-wrap:anywhere}strong{color:#f4cd94}button{background:#ac3437;color:white;padding:12px 22px;border:none;border-radius:9px;font:inherit}button:disabled{opacity:.6}</style>
+<strong>JUS / АЛЬЯНС</strong><h1>Проверка связи с карточками</h1>
+<p>Проверяем доступ к сервису и чтение данных. Пароль не нужен. Запись не выполняется.</p>
+<main aria-live="polite"></main><button>Проверить ещё раз</button>
+<script>
+const main=document.querySelector('main'),btn=document.querySelector('button');
+async function run(){
+ btn.disabled=true;main.textContent='';
+ await Promise.all(['jus-cards.valeriinezh.workers.dev','cards.justicesurviving.ru'].map(async h=>{
+ const el=document.createElement('section'),out=document.createElement('strong');
+ el.append(h,document.createElement('br'),out);main.append(el);out.textContent='Проверяем…';
+ const c=new AbortController(),start=Date.now(),timer=setTimeout(()=>c.abort(),20000);
+ try{
+ const r=await fetch('https://'+h+'/ready',{signal:c.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+ const data=await r.json().catch(()=>null);
+ out.textContent='HTTP '+r.status+' · '+(r.ok&&data?.ready===true?'Сервис готов':'Готовность не подтверждена');
+ }catch(e){out.textContent=c.signal.aborted?'Нет ответа за 20 секунд':'Браузер не получил доступ к ответу'}
+ finally{clearTimeout(timer);out.textContent+=' · '+((Date.now()-start)/1000).toFixed(1)+' с'}
+ }));btn.disabled=false
+}
+btn.onclick=run;run()
+</script></html>
